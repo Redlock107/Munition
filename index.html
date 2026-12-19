@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Munitions-Rechner</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #090909;
+      --card: rgba(22, 22, 22, 0.94);
+      --card-border: #333333;
+      --text: #f9fafb;
+      --muted: #a3a3a3;
+      --accent: #ef1b24;
+      --accent-hover: #ff3941;
+      --accent-dark: #7f1016;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(239, 27, 36, 0.16), transparent 30%),
+        linear-gradient(135deg, #050505 0%, #111111 48%, #070707 100%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.14;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    .calculator {
+      width: min(100%, 560px);
+      padding: 28px;
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(239, 27, 36, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(18px);
+    }
+
+    .calculator::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 28px;
+      width: 72px;
+      height: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(239, 27, 36, 0.8);
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: 28px;
+      letter-spacing: -0.8px;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    select,
+    input {
+      width: 100%;
+      height: 48px;
+      margin-bottom: 18px;
+      padding: 0 14px;
+      border: 1px solid #3a3a3a;
+      border-radius: 9px;
+      background: #0b0b0b;
+      color: var(--text);
+      font-size: 16px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #101010;
+      box-shadow: 0 0 0 3px rgba(239, 27, 36, 0.12);
+    }
+
+    button {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #c70f18);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow:
+        0 10px 24px rgba(239, 27, 36, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+      box-shadow:
+        0 12px 30px rgba(239, 27, 36, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(239, 27, 36, 0.08), transparent 60%),
+        #0b0b0b;
+      border: 1px solid #343434;
+      border-left: 4px solid var(--accent);
+      animation: reveal 220ms ease-out;
+    }
+
+    .result[hidden] {
+      display: none;
+    }
+
+    .result h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      letter-spacing: -0.2px;
+    }
+
+    .materials {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .material {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #2d2d2d;
+      border-radius: 8px;
+      background: #171717;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .material:hover {
+      border-color: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .material strong {
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 440px) {
+      .calculator {
+        padding: 20px;
+      }
+
+      .materials {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <h1>Munitions-Rechner</h1>
+
+    <label for="ammoType">Munitionsart</label>
+    <select id="ammoType">
+      <option value="9mm">20x 9mm</option>
+      <option value="556">20x 5.56</option>
+      <option value="shotgun">20x Schrot-Hülse</option>
+      <option value="50ae">20x .50 AE</option>
+    </select>
+
+    <label for="roundCount">Anzahl Kugeln</label>
+    <input id="roundCount" type="number" min="1" step="1" value="20" inputmode="numeric">
+
+    <button id="calculate" type="button">Material berechnen</button>
+
+    <section id="result" class="result" aria-live="polite" hidden>
+      <h2 id="resultTitle"></h2>
+      <div id="materials" class="materials"></div>
+    </section>
+  </main>
+
+  <script>
+    const ammoTypes = {
+      "9mm": {
+        name: "9mm",
+        steel: 3,
+        chemicals: 3,
+        copper: 6
+      },
+      "556": {
+        name: "5.56",
+        steel: 3,
+        chemicals: 4,
+        copper: 8
+      },
+      "shotgun": {
+        name: "Schrot-Hülse",
+        steel: 1,
+        chemicals: 4,
+        plastic: 4
+      },
+      "50ae": {
+        name: ".50 AE",
+        steel: 3,
+        chemicals: 2,
+        copper: 5
+      }
+    };
+
+    const ammoTypeSelect = document.getElementById("ammoType");
+    const roundCountInput = document.getElementById("roundCount");
+    const calculateButton = document.getElementById("calculate");
+    const result = document.getElementById("result");
+    const resultTitle = document.getElementById("resultTitle");
+    const materialsContainer = document.getElementById("materials");
+
+    function formatAmount(amount) {
+      return new Intl.NumberFormat("de-DE", {
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    function calculateMaterials(event) {
+      const roundCount = Number(roundCountInput.value);
+
+      if (!Number.isInteger(roundCount) || roundCount < 1) {
+        roundCountInput.setCustomValidity("Bitte eine ganze Zahl größer als 0 eingeben.");
+        result.hidden = true;
+        if (event && event.type === "click") {
+          roundCountInput.reportValidity();
+        }
+        return;
+      }
+
+      roundCountInput.setCustomValidity("");
+      const ammo = ammoTypes[ammoTypeSelect.value];
+      const factor = roundCount / 20;
+
+      const materials = [
+        { name: "Stahl", amount: ammo.steel * factor },
+        { name: "Chemikalien", amount: ammo.chemicals * factor }
+      ];
+
+      if (ammo.copper !== undefined) {
+        materials.push({ name: "Kupfer", amount: ammo.copper * factor });
+      }
+
+      if (ammo.plastic !== undefined) {
+        materials.push({ name: "Plastik", amount: ammo.plastic * factor });
+      }
+
+      resultTitle.textContent = `${roundCount}x ${ammo.name} benötigt:`;
+      materialsContainer.innerHTML = materials
+        .map(material => `
+          <div class="material">
+            <span>${material.name}</span>
+            <strong>${formatAmount(material.amount)}</strong>
+          </div>
+        `)
+        .join("");
+      result.hidden = false;
+    }
+
+    calculateButton.addEventListener("click", calculateMaterials);
+    roundCountInput.addEventListener("input", calculateMaterials);
+    ammoTypeSelect.addEventListener("change", calculateMaterials);
+    calculateMaterials();
+  </script>
+</body>
+</html>
